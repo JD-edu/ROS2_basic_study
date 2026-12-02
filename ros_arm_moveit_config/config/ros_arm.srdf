@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<robot name="jdcobot100_urdf">
+  <group name="arm">
+    <chain base_link="base_sub_assembly" tip_link="end_arm_sub_assembly"/>
+  </group>
+  <group_state name="home" group="arm">
+    <joint name="base_shoulder" value="0"/>
+    <joint name="shoulder_arm1" value="0"/>
+    <joint name="arm1_arm2" value="0"/>
+    <joint name="arn2_end_arm" value="0"/>
+  </group_state>
+  <disable_collisions link1="base_sub_assembly" link2="shoulder_sub_assembly" reason="Adjacent"/>
+  <disable_collisions link1="shoulder_sub_assembly" link2="arm_1_sub_asssembly" reason="Adjacent"/>
+  <disable_collisions link1="arm_1_sub_asssembly" link2="arm_2_sub_asssembly_copy_1" reason="Adjacent"/>
+  <disable_collisions link1="arm_2_sub_asssembly_copy_1" link2="end_arm_sub_assembly" reason="Adjacent"/>
+</robot>

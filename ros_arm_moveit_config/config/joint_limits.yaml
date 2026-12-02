@@ -1,0 +1,33 @@
+joint_limits:
+  base_shoulder:
+    has_position_limits: true
+    min_position: -1.5707963267948966
+    max_position: 1.5707963267948966
+    has_velocity_limits: true
+    max_velocity: 1.0
+    has_acceleration_limits: true
+    max_acceleration: 2.0
+  shoulder_arm1:
+    has_position_limits: true
+    min_position: -1.5707963267948966
+    max_position: 1.5707963267948966
+    has_velocity_limits: true
+    max_velocity: 1.0
+    has_acceleration_limits: true
+    max_acceleration: 2.0
+  arm1_arm2:
+    has_position_limits: true
+    min_position: -1.5707963267948966
+    max_position: 1.5707963267948966
+    has_velocity_limits: true
+    max_velocity: 1.0
+    has_acceleration_limits: true
+    max_acceleration: 2.0
+  arn2_end_arm:
+    has_position_limits: true
+    min_position: -1.5707963267948966
+    max_position: 1.5707963267948966
+    has_velocity_limits: true
+    max_velocity: 1.0
+    has_acceleration_limits: true
+    max_acceleration: 2.0

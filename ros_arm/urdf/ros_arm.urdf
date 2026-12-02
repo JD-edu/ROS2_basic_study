@@ -1056,7 +1056,7 @@
     <parent link="arm_2_sub_asssembly_copy_1"/>
     <child link="end_arm_sub_assembly"/>
     <axis xyz="0 0 1"/>
-    <limit effort="10" velocity="10" lower="-3.141592653589793" upper="3.141592653589793"/>
+    <limit effort="10" velocity="10" lower="-1.5707963267948966" upper="1.5707963267948966"/>
   </joint>
   <!-- Joint from arm_1_sub_asssembly to arm_2_sub_asssembly_copy_1 -->
   <joint name="arm1_arm2" type="revolute">
@@ -1064,7 +1064,7 @@
     <parent link="arm_1_sub_asssembly"/>
     <child link="arm_2_sub_asssembly_copy_1"/>
     <axis xyz="0 0 1"/>
-    <limit effort="10" velocity="10" lower="-3.141592653589793" upper="3.141592653589793"/>
+    <limit effort="10" velocity="10" lower="-1.5707963267948966" upper="1.5707963267948966"/>
   </joint>
   <!-- Joint from shoulder_sub_assembly to arm_1_sub_asssembly -->
   <joint name="shoulder_arm1" type="revolute">
@@ -1072,7 +1072,7 @@
     <parent link="shoulder_sub_assembly"/>
     <child link="arm_1_sub_asssembly"/>
     <axis xyz="0 0 1"/>
-    <limit effort="10" velocity="10" lower="-3.141592653589793" upper="3.141592653589793"/>
+    <limit effort="10" velocity="10" lower="-1.5707963267948966" upper="1.5707963267948966"/>
   </joint>
   <!-- Joint from base_sub_assembly to shoulder_sub_assembly -->
   <joint name="base_shoulder" type="revolute">
@@ -1080,6 +1080,6 @@
     <parent link="base_sub_assembly"/>
     <child link="shoulder_sub_assembly"/>
     <axis xyz="0 0 1"/>
-    <limit effort="10" velocity="10" lower="-3.141592653589793" upper="3.141592653589793"/>
+    <limit effort="10" velocity="10" lower="-1.5707963267948966" upper="1.5707963267948966"/>
   </joint>
 </robot>

@@ -1,0 +1,11 @@
+# Goal: four target joint angles in radians, and travel time in seconds.
+# Order: base_shoulder, shoulder_arm1, arm1_arm2, arn2_end_arm.
+float64[4] positions
+float64 duration
+---
+# Result: returned only after the simulated motion finishes or is canceled.
+bool success
+string message
+---
+# Feedback: completion percentage from 0 to 100.
+float32 progress

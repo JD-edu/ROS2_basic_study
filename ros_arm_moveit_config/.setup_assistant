@@ -1,0 +1,10 @@
+moveit_setup_assistant_config:
+  urdf:
+    package: ros_arm_moveit_config
+    relative_path: config/ros_arm.urdf.xacro
+  srdf:
+    relative_path: config/ros_arm.srdf
+  package_settings:
+    author_name: jd
+    author_email: jd@todo.todo
+    generated_timestamp: 0
