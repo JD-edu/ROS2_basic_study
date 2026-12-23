@@ -9,16 +9,15 @@ from launch.actions import IncludeLaunchDescription, SetEnvironmentVariable
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
 
-from ros_arm_control.model import controlled_urdf
-
 
 def generate_launch_description():
     arm_share = Path(get_package_share_directory('ros_arm'))
     control_share = Path(get_package_share_directory('ros_arm_control'))
     gz_share = Path(get_package_share_directory('ros_gz_sim'))
-    source = (arm_share / 'urdf' / 'ros_arm.urdf').read_text(encoding='utf-8')
-    description = controlled_urdf(
-        source, 'gazebo', str(control_share / 'config' / 'controllers.yaml'))
+    description = (control_share / 'urdf' / 'ros_arm.gazebo.urdf').read_text(
+        encoding='utf-8')
+    description = description.replace(
+        '@CONTROLLERS_FILE@', str(control_share / 'config' / 'controllers.yaml'))
     resource_paths = [str(arm_share.parent)]
     if existing_path := os.environ.get('GZ_SIM_RESOURCE_PATH'):
         resource_paths.append(existing_path)

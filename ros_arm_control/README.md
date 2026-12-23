@@ -1,67 +1,79 @@
-# ros_arm 4축 ros2_control 실습
+# ros_arm ros2_control 실습
 
-`ros_arm/urdf/ros_arm.urdf`의 네 관절을 `joint_trajectory_controller`로
-제어합니다. `so101_arm_control`의 URDF 제어 태그 생성, 컨트롤러 설정,
-`FollowJointTrajectory` 포즈 클라이언트 구성을 4축 로봇에 맞게 적용했습니다.
+`ros_arm`의 4개 관절을 `joint_trajectory_controller`로 제어합니다.
+`ros_arm`의 원본 모델에서 만든 일반 URDF 두 개에 `ros2_control` 태그를
+직접 넣었습니다. xacro나 모델 생성용 Python 코드는 사용하지 않습니다.
+런치는 Gazebo용과 실제 Arduino 서보용으로 하나씩 있습니다.
 
-## 빌드
+## 준비
 
-ROS 2 Jazzy 기준입니다. `ros_arm`과 `ros2_controllers`, `joint_trajectory_controller`,
-`joint_state_broadcaster`, `controller_manager`가 필요합니다.
-Gazebo 실습에는 `ros_gz_sim`, `ros_gz_bridge`, `gz_ros2_control`도 필요합니다.
+ROS 2 Jazzy, `ros_arm`, `ros2_controllers`, `controller_manager`,
+`joint_trajectory_controller`, `joint_state_broadcaster`가 필요합니다.
+Gazebo에는 `ros_gz_sim`, `ros_gz_bridge`, `gz_ros2_control`도 필요합니다.
+실제 로봇에는 `python3-serial`과 `ros_arm/arduino/ros_control/ros_control.ino`를
+업로드한 Arduino가 필요합니다.
 
 ```bash
-cd ~/ros2_ws
 source /opt/ros/jazzy/setup.bash
+cd ~/ros2_ws
 colcon build --packages-up-to ros_arm_control
 source install/setup.bash
 ```
 
-## 1. 모의 하드웨어에서 실행
-
-첫 터미널:
-
-```bash
-ros2 launch ros_arm_control mock.launch.py
-```
-
-둘째 터미널에서도 `source ~/ros2_ws/install/setup.bash` 후:
-
-```bash
-ros2 service call /controller_manager/list_controllers controller_manager_msgs/srv/ListControllers '{}'
-ros2 run ros_arm_control poses ready
-ros2 run ros_arm_control poses demo
-ros2 run ros_arm_control poses joint 0.2 0.3 -0.4 0.1 --duration 3
-ros2 topic echo /joint_states
-```
-
-관절 순서는 `base_shoulder`, `shoulder_arm1`, `arm1_arm2`,
-`arn2_end_arm`입니다. 모든 목표값의 단위는 라디안이며 범위는 ±π/2입니다.
-`demo`는 home → ready → left → right → home 순서로 이동합니다.
-모의 하드웨어는 명령 위치를 상태로 되돌려 주므로 실물 서보는 움직이지 않습니다.
-
-## 2. Gazebo에서 실행
+## Gazebo
 
 ```bash
 ros2 launch ros_arm_control gazebo.launch.py
 ```
 
-다른 터미널에서 위와 같은 `poses` 명령을 사용할 수 있습니다. Gazebo에서는
-`gz_ros2_control`이 로봇 관절의 상태를 읽고 위치 명령을 적용합니다.
-원본 CAD URDF의 질량은 링크당 `1e-9 kg`이고 충돌 메쉬가 여러 개 겹칩니다.
-Gazebo 실행 시에만 시각 메쉬를 유지하면서 질량과 충돌 형상을 교육용 값으로
-단순화합니다. 따라서 이 모델의 물리 거동은 실물과 동일하지 않습니다.
+Gazebo 런치는 `urdf/ros_arm.gazebo.urdf`를 사용합니다. 원본 CAD 모델의
+충돌 메시와 극히 작은 질량 때문에 이 URDF에는 단순한 충돌 형상과 질량을
+넣었습니다. `@CONTROLLERS_FILE@` 표시는 런치가 설치된 설정 파일 경로로
+바꿉니다. `ros_arm` 원본 URDF 파일은 수정하지 않았습니다.
 
-## 구성 살펴보기
+## 실제 로봇
 
-- `model.py`: 원본 URDF에 네 관절의 position 명령 및 position/velocity 상태 인터페이스를 추가합니다.
-- `config/controllers.yaml`: joint state broadcaster와 arm trajectory controller를 정의합니다.
-- `launch/mock.launch.py`: 모의 하드웨어와 controller manager를 실행합니다.
-- `launch/gazebo.launch.py`: Gazebo 모델을 생성하고 Gazebo용 controller manager를 실행합니다.
-- `poses.py`: FollowJointTrajectory 액션으로 예제 포즈 또는 직접 입력한 각도를 보냅니다.
+```bash
+ros2 launch ros_arm_control real.launch.py port:=/dev/ttyUSB0
+```
 
-기존 `ros_arm` Arduino 스케치는 시리얼 명령을 받지만 관절 위치 피드백을
-제공하지 않습니다. 이 패키지는 해당 스케치를 하드웨어 인터페이스로 연결하지
-않으며, 실제 로봇에는 위치 피드백과 보정값을 갖춘 별도 하드웨어 플러그인이
-필요합니다. 기존 `ros_arm`의 `/joint_states` 시리얼 브리지와 이 패키지의
-joint state broadcaster를 동시에 실행하지 마세요.
+`port`는 Arduino가 연결된 시리얼 장치로 바꿀 수 있습니다. Arduino와 ROS
+프로세스가 같은 컴퓨터에 연결되어 있어야 합니다. 이 런치는
+`urdf/ros_arm.real.urdf`를 사용합니다.
+`mock_components/GenericSystem`이 관절 명령을 상태로 되돌리고,
+`serial_bridge`가 해당 관절 상태를 Arduino 명령 `a...b...c...d...e`로
+전송합니다. Arduino 스케치는 실제 관절 위치를 돌려주지 않으므로 `/joint_states`는
+측정값이 아닌 명령값입니다. 실물의 위치 피드백이나 폐회로 제어가 필요하면
+센서와 별도의 ros2_control 하드웨어 인터페이스가 필요합니다.
+
+관절 0 rad는 서보 90도에 대응하고, ±π/2 rad는 0~180도에 대응합니다.
+서보의 방향과 기구학적 영점은 조립 상태에 따라 확인하고 보정해야 합니다.
+기존 `ros_arm`의 `ros_arm_control` 실행 파일은 함께 실행하지 마세요.
+
+## 관절 명령 보내기
+
+다른 터미널에서 `source ~/ros2_ws/install/setup.bash`를 실행한 후:
+
+```bash
+ros2 run ros_arm_control pose ready
+```
+
+`pose.py`는 `joint_trajectory_controller`에 3초짜리 관절 목표를 하나
+보내는 간단한 예제입니다. 명령을 보낸 뒤에도 실행 상태를 유지하므로
+`rqt_graph`에서 `/ros_arm_pose`와 컨트롤러의 토픽 연결을 볼 수 있습니다.
+종료할 때는 Ctrl+C를 누르세요. 다른 자세를 보내려면 다시 실행합니다:
+
+```bash
+ros2 run ros_arm_control pose home
+```
+
+원하는 각도를 직접 보내려면:
+
+```bash
+ros2 topic pub --once /arm_controller/joint_trajectory \
+  trajectory_msgs/msg/JointTrajectory \
+  '{joint_names: [base_shoulder, shoulder_arm1, arm1_arm2, arn2_end_arm], points: [{positions: [0.0, 0.2, -0.2, 0.0], time_from_start: {sec: 3}}]}'
+```
+
+각도 단위는 라디안이고 위 명령은 3초 동안 지정한 관절 위치로 이동합니다.
+실제 로봇에서 처음 시험할 때는 로봇이 걸리지 않는 작은 각도를 사용하세요.

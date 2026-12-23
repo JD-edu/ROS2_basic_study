@@ -13,6 +13,7 @@ setup(
         ('share/' + package_name, ['package.xml']),
         ('share/' + package_name + '/launch', glob('launch/*.launch.py')),
         ('share/' + package_name + '/config', glob('config/*.yaml')),
+        ('share/' + package_name + '/urdf', glob('urdf/*.urdf')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -20,5 +21,8 @@ setup(
     maintainer_email='jd@todo.todo',
     description='Educational ros2_control trajectory examples for ros_arm.',
     license='Apache-2.0',
-    entry_points={'console_scripts': ['poses = ros_arm_control.poses:main']},
+    entry_points={'console_scripts': [
+        'pose = ros_arm_control.pose:main',
+        'serial_bridge = ros_arm_control.serial_bridge:main',
+    ]},
 )
